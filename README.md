@@ -4,9 +4,6 @@
 ![Maintained By](https://img.shields.io/badge/Maintained%20By-Sahana%20B%20S-red)
 
 **Developed and customized by Sahana B S**
-
-Original project reference: Sumit Kumar.
-
 ---
 
 ## Screenshots
