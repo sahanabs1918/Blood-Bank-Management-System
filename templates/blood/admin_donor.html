@@ -1,0 +1,88 @@
+{% extends 'blood/adminbase.html' %}
+{% block content %}
+{% load widget_tweaks %}
+{%load static%}
+<br><br>
+<div class="container">
+    <H4 class="text-center">DONOR DETAILS</H4> 
+<style>
+  .search-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 30px;
+    gap: 10px; /* space between select and button */
+  }
+
+  select#blood_group {
+    padding: 8px 12px;
+    font-size: 16px;
+  }
+
+  button[type="submit"] {
+    background-color: #28a745; /* bootstrap green */
+    color: white;
+    border: none;
+    padding: 9px 18px;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background-color 0.3s ease;
+  }
+
+  button[type="submit"]:hover {
+    background-color: #218838; /* darker green on hover */
+  }
+</style>
+
+<form method="GET" action="{% url 'admin-donor_search' %}">
+  <div class="search-container">
+    <select name="blood_group" id="blood_group" required>
+      <option value="" disabled selected>Select Blood Group</option>
+      {% for code, label in blood_groups %}
+        <option value="{{ code }}">{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Search</button>
+  </div>
+</form>
+<br><br>
+
+    <table class="table table-light table-hover table-bordered table-striped">
+        <thead class="bg-info">
+            <tr>
+                <th scope="col">Name</th>
+                <th scope="col">Profile</th>
+                <th scope="col">Blood Group</th>
+                <th scope="col">Address</th>
+                <th scope="col">Mobile</th>
+                <th class="text-right">Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for t in donors %}
+            <tr>
+                <td> {{t.get_name}}</td>
+                <td>{% if t.profile_pic %}
+                    <img src="{{ t.profile_pic.url }}" alt="Profile Pic" height="40px" width="40px" />
+                     {% else %}
+                        <img src="{% static 'default-avatar.png' %}" alt="Default Pic" height="40px" width="40px" />
+                    {% endif %}
+
+                <td>{{t.bloodgroup}}</td>
+                <td>{{t.address}}</td>
+                <td>{{t.mobile}}</td>
+                
+                <td class="text-right">
+                    <button class="btn btn-primary badge-pill" style="width: 80px;"><a  style="text-decoration: none;color: white;" href="{% url 'update-donor' t.id  %}">EDIT</a> </button>
+                    <button class="btn btn-danger badge-pill" style="width: 80px;"><a  style="text-decoration: none;color: white;" href="{% url 'delete-donor' t.id  %}">DELETE</a> </button>
+                </td>
+            </tr>
+            {% endfor %}
+
+        </tbody>
+    
+    </table>
+</div>
+
+{% endblock content %}

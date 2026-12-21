@@ -1,0 +1,65 @@
+{% extends 'donor/donorbase.html' %}
+{% load static %}
+{% load widget_tweaks %}
+{% block content %}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-10 col-lg-8">
+            <div class="card shadow-lg border-1 rounded-4">
+                <div class="card-header bg-success text-white text-center rounded-top-4">
+                    <h2 class="mb-0 fw-bold">Update Your Profile</h2>
+                </div>
+                <div class="card-body px-4 py-4 bg-lblack">
+
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+
+                    <form method="POST" enctype="multipart/form-data" novalidate>
+                        {% csrf_token %}
+
+                        <!-- Profile Picture Display -->
+                        {% if form.profile_pic.value %}
+                        <div class="text-center mb-4">
+                            <img src="{{ form.profile_pic.value.url }}" alt="Profile Picture"
+                                 class="rounded-circle shadow" width="120" height="120">
+                            <p class="mt-2 text-muted">Currently: {{ form.profile_pic.value }}</p>
+                        </div>
+                        {% endif %}
+
+                        <!-- Render Fields -->
+                        {% for field in form %}
+                            <div class="mb-4">
+                                <label for="{{ field.id_for_label }}" class="form-label fw-semibold text-dark">
+                                    {{ field.label }}
+                                </label>
+                                {% if field.name == 'profile_pic' %}
+                                    {{ field }}
+                                {% else %}
+                                    {{ field|add_class:"form-control shadow-smform-control-lg w-100" }}
+                                {% endif %}
+                                {% if field.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ field.errors|striptags }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold shadow">Save Changes</button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

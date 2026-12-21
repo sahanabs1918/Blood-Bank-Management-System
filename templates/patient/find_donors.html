@@ -1,0 +1,127 @@
+{% extends 'patient/patientbase.html' %}
+{% block content %}
+{% load widget_tweaks %}
+{% load static %}
+
+<head>
+    <style>
+        .label {
+            color: white;
+            padding: 8px;
+        }
+        .success {background-color: #4CAF50;}
+        .info {background-color: #2196F3;}
+        .warning {background-color: #ff9800;}
+        .danger {background-color: #f44336;}
+        .other {background-color: #e7e7e7; color: black;}
+    </style>
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+</head>
+
+<br><br>
+<div class="container">
+    <h4 class="text-center">Find Donors by Blood Group</h4><br>
+    
+    <form method="POST" autocomplete="off" id="bloodgroup-form">
+        {% csrf_token %}
+        {% if form.errors %}
+            <div class="alert alert-danger">
+                <ul>
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+        {% if messages %}
+            <div class="alert alert-info">
+                {% for message in messages %}
+                    <p>{{ message }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <div class="form-row">
+            <div class="name"><strong>Select Blood Group</strong></div>
+            <div class="value">
+                <div class="input-group">
+                    {% render_field form.bloodgroup|attr:'required:true' class="input--style-5 rs-select2 js-select-simple select--no-search" %}
+                </div>
+            </div>
+        </div>
+        <div>
+            <br>
+            <button type="submit" class="btn btn-primary btn-sm">Search Donors</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="redirectToRequest()">Request Blood</button>
+        </div>
+    </form>
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('.js-select-simple').select2({
+                minimumResultsForSearch: Infinity
+            });
+
+            // Debug select options
+            const selectElement = document.querySelector('[name="bloodgroup"]');
+            const options = Array.from(selectElement.options).map(opt => ({
+                value: opt.value,
+                text: opt.text
+            }));
+            console.log("Select Options:", options);
+        });
+
+        function redirectToRequest() {
+            const selectElement = document.querySelector('[name="bloodgroup"]');
+            const bloodgroup = selectElement.value;
+            console.log("Raw Select Value:", bloodgroup);
+            console.log("Select2 Value:", $('.js-select-simple').val());
+            if (bloodgroup) {
+                window.location.href = "{% url 'make-request' %}?bloodgroup=" + encodeURIComponent(bloodgroup);
+            } else {
+                alert("Please select a blood group.");
+            }
+        }
+    </script>
+
+    {% if donors %}
+        <h5 class="text-center mt-4">Matching Donors</h5>
+        <table class="table table-light table-hover table-bordered table-striped">
+            <thead class="bg-info">
+                <tr>
+                    <th scope="col">Donor Name</th>
+                    <th scope="col">Blood Group</th>
+                    <th scope="col">Age</th>
+                    <th scope="col">Mobile</th>
+                    <th scope="col">Address</th>
+                    <th scope="col">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for donor in donors %}
+                <tr>
+                    <td>{{ donor.get_name|default:"Unknown" }}</td>
+                    <td>{{ donor.bloodgroup }}</td>
+                    <td>{{ donor.age|default:"N/A" }}</td>
+                    <td>{{ donor.mobile|default:"N/A" }}</td>
+                    <td>{{ donor.address|default:"N/A" }}</td>
+                    <td>
+                        <a href="{% url 'make-request' %}?bloodgroup={{ donor.bloodgroup|urlencode }}" class="btn btn-primary btn-sm">Request Blood</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center">No donors found for this blood group.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% elif donors is not None %}
+        <p class="text-center mt-4">No donors found for the selected blood group.</p>
+    {% endif %}
+</div>
+
+{% endblock content %}
